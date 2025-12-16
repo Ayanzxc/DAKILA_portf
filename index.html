@@ -1,0 +1,176 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Educational Tour Gallery</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- React via CDN (no build required) -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+  <script type="text/babel">
+  const { useState, useEffect } = React;
+
+  function App() {
+    const days = ['Day 1','Day 2','Day 3','Day 4','Journal','Certificate'];
+    const images = {
+      'Day 1': [
+        {src:'somac.jpg',},
+        {src:'worldtechw.jpg',},
+        {src:'worldtech.jpg',},
+        {src:'lapulapu.jpg', },
+        {src:'koreanf.jpg', },
+        {src:'cityhall.jpg',},
+        {src:'CHURCH.jpg', },
+        {src:'Bai.jpg', }
+      ],
+      'Day 2': [
+        {src:'rivan.jpg',},
+        {src:'rivan1.jpg',},
+        {src:'rivan4.jpg',},
+        {src:'rivan5.jpg',},
+        {src:'codechum2.jpg',},
+        {src:'codechum1.jpg',},
+        {src:'codechum3.jpg',},
+        {src:'day2.jpg', }
+      ],
+      'Day 3': [
+        {src:'mata1.jpg',},
+        {src:'mata2.jpg',},
+        {src:'mata3.jpg',},
+        {src:'mata4.jpg',},
+        {src:'mata5.jpg',},
+        {src:'last1.jpg',},
+        {src:'mata6.jpg',},
+        {src:'mata7.jpg', }
+      ],
+      'Day 4': [
+        {src:'last2.jpg',},
+        {src:'last8.jpg',},
+        {src:'last3.jpg',},
+        {src:'last4.jpg',},
+        {src:'last5.jpg',},
+        {src:'last6.jpg',},
+        {src:'last7.jpg',},
+        {src:'bohol.jpg',}
+      ],
+      'Journal': [
+        {src:'pic1.jpg',},
+        {src:'pic2.jpg',},
+        {src:'pic3.jpg',},
+        {src:'pic4.jpg',},
+        {src:'pic5.jpg',},
+        {src:'pic6.jpg',},
+        {src:'pic7.jpg',}
+        
+      ],
+      'Certificate': [
+        {src:'cetificate.jpg', caption:'Certificate of Completion'}
+      ]
+    };
+
+    const [selectedDay,setSelectedDay] = useState('Day 1');
+    const [selectedImage,setSelectedImage] = useState(null);
+
+    const profile = {
+      name: 'Ian',
+      title: 'Portfolio',
+      photo: 'qweqw12.jpg',
+      bio: 'Hello — I organize educational tours showcasing culture, nature, and histor y..'
+    };
+
+    useEffect(()=>{
+      function onKey(e){ if(e.key==='Escape') setSelectedImage(null); }
+      window.addEventListener('keydown', onKey);
+      return ()=> window.removeEventListener('keydown', onKey);
+    },[]);
+
+    function handleMove(e){
+      const el = e.currentTarget;
+      const rect = el.getBoundingClientRect();
+      const x = (e.clientX - rect.left - rect.width/2)/12; // smaller offset
+      const y = (e.clientY - rect.top - rect.height/2)/14;
+      el.style.transform = `translate(${x}px, ${y}px) scale(1.03)`;
+    }
+    function handleLeave(e){
+      const el = e.currentTarget;
+      el.style.transform = '';
+      el.style.transition = 'transform .25s ease';
+      setTimeout(()=>el.style.transition='');
+    }
+
+    return (
+      <div className="container">
+        <header className="profile">
+          <img src={profile.photo} alt={`Profile of ${profile.name}`} />
+          <div className="profile-info">
+            <h2>{profile.name}</h2>
+            <p className="muted">{profile.title}</p>
+            <p className="small">{profile.bio}</p>
+          </div>
+        </header>
+
+        <h1>Educational Tour Gallery</h1>
+        <div className="day-tabs" role="tablist">
+          {days.map(day=>(
+            <button key={day} className={day===selectedDay ? 'tab active' : 'tab'} onClick={()=>setSelectedDay(day)} aria-pressed={day===selectedDay}>
+              {day}
+            </button>
+          ))}
+        </div>
+
+        {selectedDay === 'Certificate' ? (
+          <div className="certificate-view">
+            <figure className="card certificate-card">
+              <img
+                src={images.Certificate[0].src}
+                alt={images.Certificate[0].caption}
+                onMouseMove={handleMove}
+                onMouseLeave={handleLeave}
+                onClick={()=>setSelectedImage({src:images.Certificate[0].src, caption:images.Certificate[0].caption})}
+              />
+              <figcaption>{images.Certificate[0].caption}</figcaption>
+            </figure>
+          </div>
+        ) : (
+          <div className="gallery">
+            {images[selectedDay].slice(0,8).map((img,i)=>(
+              <figure className="card" key={i}>
+                <img
+                  src={img.src}
+                  alt={img.caption||`${selectedDay} image ${i+1}`}
+                  onMouseMove={handleMove}
+                  onMouseLeave={handleLeave}
+                  onClick={()=>setSelectedImage({src:img.src, caption:img.caption})}
+                />
+                <figcaption>{img.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
+
+        
+
+        {selectedImage && (
+          <div className="modal" onClick={()=>setSelectedImage(null)} role="dialog" aria-modal="true">
+            <div className="modal-inner" onClick={e=>e.stopPropagation()}>
+              <button className="modal-close" onClick={()=>setSelectedImage(null)} aria-label="Close">×</button>
+              <img src={selectedImage.src} alt={selectedImage.caption} />
+              <p className="modal-caption">{selectedImage.caption}</p>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
